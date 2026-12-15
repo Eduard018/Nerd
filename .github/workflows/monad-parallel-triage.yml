@@ -31,6 +31,18 @@ jobs:
           - id: stored-frames
             track: "4 — Stored call-frame bounds"
             terms: "call.frames|call_frames|trace.*frame|prun|retention|memory.*limit"
+          - id: batch-admission
+            track: "5 — Batch and request admission"
+            terms: "batch_request_limit|batch_concurrent_limit|concurrency_limit|request.*limit|Semaphore|try_acquire|acquire_owned"
+          - id: websocket-flow
+            track: "6 — WebSocket and subscription backpressure"
+            terms: "subscribe|subscription|broadcast|mpsc|buffer_unordered|try_send|backpressure|websocket"
+          - id: input-bounds
+            track: "7 — User-controlled range and input bounds"
+            terms: "block.*range|max.*range|from_block|to_block|limit.*filter|filter.*limit|page.*size|usize::MAX"
+          - id: cache-lifecycle
+            track: "8 — Cache and resource lifecycle"
+            terms: "lru|cache|evict|ttl|retention|capacity|unbounded|HashMap|DashMap"
 
     steps:
       - name: Check out research workspace
