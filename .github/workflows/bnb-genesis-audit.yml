@@ -1,0 +1,89 @@
+name: BNB Genesis Contracts Parallel Audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bnb-genesis-audit.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bnb-genesis-parallel-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: "${{ matrix.track }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: token-recovery
+            track: "1 — Token recovery signatures and replay"
+            terms: "recover\(|recoveredMap|MerkleProof|approvalSignature|_tmSignatureHash"
+          - id: staking-accounting
+            track: "2 — Staking shares, rewards and unbonding"
+            terms: "delegate\(|undelegate\(|unbond\(|claim\(|shares|pooledBNB|unbondSequence|lockedBNBs"
+          - id: validator-slashing
+            track: "3 — Validator slashing and jail state"
+            terms: "Slash\(|slash\(|felony|downtime|maliciousVote|jailUntil|_felonyRecords"
+          - id: governance-authorization
+            track: "4 — Governance, agents and privileged calls"
+            terms: "onlyGov|onlyCoinbase|onlyProtector|agentToOperator|updateParam|_setProtector"
+          - id: cross-contract-calls
+            track: "5 — External calls and reentrancy"
+            terms: "call\{|delegatecall|staticcall|transfer\(|safeTransfer|nonReentrant|noReentrant"
+          - id: legacy-interfaces
+            track: "6 — Deprecated paths and version boundaries"
+            terms: "deprecated|revert\(\"deprecated\"\)|pragma solidity|fallback\(|receive\("
+
+    steps:
+      - name: Check out research workspace
+        uses: actions/checkout@v4
+
+      - name: Check out pinned in-scope BNB contracts
+        uses: actions/checkout@v4
+        with:
+          repository: bnb-chain/bsc-genesis-contract
+          ref: 84641812a013eda1593e058aeed4dc116c7746eb
+          path: bnb-genesis-contract
+          persist-credentials: false
+
+      - name: Install search utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+
+      - name: Record bounded static evidence
+        env:
+          TRACK_ID: "${{ matrix.id }}"
+          TRACK_NAME: "${{ matrix.track }}"
+          SEARCH_TERMS: "${{ matrix.terms }}"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          OUT="audit/${TRACK_ID}.txt"
+          {
+            echo "STATIC SOURCE TRIAGE — NOT A VULNERABILITY PROOF"
+            echo "Track: ${TRACK_NAME}"
+            echo "Revision: $(git -C bnb-genesis-contract rev-parse HEAD)"
+            echo "Terms: ${SEARCH_TERMS}"
+            echo
+            echo "Matches are leads only; inspect call paths, invariants, tests and deployment configuration."
+            echo
+            rg -n -i -C 4 --glob '*.sol' --glob '*.md' \
+              --glob '!node_modules/**' --glob '!out/**' "${SEARCH_TERMS}" bnb-genesis-contract || true
+          } | tee "${OUT}"
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bnb-audit-${{ matrix.id }}
+          path: audit/${{ matrix.id }}.txt
+          if-no-files-found: warn
