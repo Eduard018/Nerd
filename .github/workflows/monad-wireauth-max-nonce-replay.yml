@@ -1,0 +1,25 @@
+name: Monad WireAuth max-nonce replay PoC
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/monad-wireauth-max-nonce-replay]
+permissions:
+  contents: read
+jobs:
+  replay-poc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned upstream source
+        run: |
+          git clone https://github.com/category-labs/monad-bft.git upstream
+          cd upstream
+          git checkout df4e450d230c2073c6f05675d93e5d804efb8ed5
+      - name: Inject regression assertion
+        run: |
+          cp proofs/monad/inject_max_nonce_test.py upstream/inject_max_nonce_test.py
+          cd upstream
+          python3 inject_max_nonce_test.py
+      - name: Run actual Rust unit test (expected to fail on vulnerable code)
+        working-directory: upstream
+        run: cargo test -p monad-wireauth test_nonce_max_replay_bypass -- --nocapture
