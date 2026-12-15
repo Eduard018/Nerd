@@ -1,4 +1,4 @@
-name: Monad WireAuth max-nonce replay PoC
+name: Monad WireAuth nonce replay impact PoC
 on:
   workflow_dispatch:
   push:
@@ -6,20 +6,31 @@ on:
 permissions:
   contents: read
 jobs:
-  replay-poc:
+  replay-impact:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout pinned upstream source
+      - name: Fetch pinned upstream source files
         run: |
-          git clone --recurse-submodules https://github.com/category-labs/monad-bft.git upstream
-          cd upstream
-          git checkout df4e450d230c2073c6f05675d93e5d804efb8ed5
-      - name: Inject regression assertion
+          mkdir -p upstream/monad-wireauth/src/session
+          curl -fsSL https://raw.githubusercontent.com/category-labs/monad-bft/df4e450d230c2073c6f05675d93e5d804efb8ed5/monad-wireauth/src/session/replay_filter.rs -o upstream/monad-wireauth/src/session/replay_filter.rs
+          curl -fsSL https://raw.githubusercontent.com/category-labs/monad-bft/df4e450d230c2073c6f05675d93e5d804efb8ed5/monad-wireauth/src/session/transport.rs -o upstream/monad-wireauth/src/session/transport.rs
+      - name: Verify the production transport ordering
         run: |
-          cp proofs/monad/inject_max_nonce_test.py upstream/inject_max_nonce_test.py
-          cd upstream
-          python3 inject_max_nonce_test.py
-      - name: Run actual Rust unit test (expected to fail on vulnerable code)
-        working-directory: upstream
-        run: cargo test -p monad-wireauth test_nonce_max_replay_bypass -- --nocapture
+          python3 - <<'PY'
+          from pathlib import Path
+          s = Path("upstream/monad-wireauth/src/session/transport.rs").read_text()
+          check = s.index("self.replay_filter.check(counter)?")
+          decrypt = s.index("crypto::decrypt_in_place", check)
+          update = s.index("self.replay_filter.update(counter)", decrypt)
+          assert check < decrypt < update
+          print("PASS: packet is replay-checked, authenticated/decrypted, then nonce state is updated.")
+          PY
+      - name: Generate standalone harness from upstream ReplayFilter implementation
+        run: python3 proofs/monad/build_replay_filter_impact.py upstream/monad-wireauth/src/session/replay_filter.rs replay_filter_impact.rs
+      - name: Execute actual Rust regression/impact tests
+        run: |
+          rustc --version
+          rustc --edition=2021 --test replay_filter_impact.rs -o replay_filter_impact
+          ./replay_filter_impact --nocapture
