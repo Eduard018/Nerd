@@ -61,3 +61,13 @@ No reproduced vulnerability. No submission-ready report. No report submitted and
 3. Trace prepareSwap's allowUnprotectedSlippage gate through every exported entry point and hosted/local route selection.
 4. Add tests using deterministic mocked quote data and assert that no unprotected route can be prepared or executed without explicit opt-in.
 5. Only escalate if an actual caller-controlled bypass is reproduced and causes meaningful value loss or authorization impact.
+
+
+## Additional exact-output check — allowUnprotectedSlippage
+- Searched repository references to allowUnprotectedSlippage and prepareSwap.
+- Exact source: packages/client/src/lib/actions/prepareSwap.ts at commit 4b3e010bcb71e5acc7e50c38d9690784dbe46b69.
+- Search result exposes guard: when quoted.value.slippageEnforcedBy === 'none' and request.allowUnprotectedSlippage !== true, prepareSwap returns an error.
+- Exact test: packages/client/src/lib/actions/prepareSwap.test.ts contains test setup passing allowUnprotectedSlippage true for the positive path; routes.test.ts asserts the missing-opt-in error field.
+- Documentation: docs/osero-sdk/upgrading-0-to-1.md explicitly states USDC→USDS and USDC→sUSDS deployed contracts cannot enforce the quoted minimum, and that opting in is an explicit application decision.
+- Programme summary explicitly excludes loss on a route after the caller opts in, but says a way to prepare or execute such a route without opt-in is in scope.
+- Assessment: no bypass visible in static evidence. The direct guard and existing negative test point against the hypothesis. Do not submit. A real validation requires running the pinned test suite and checking every exported prepare/hosted path, which was not possible here.
