@@ -2,9 +2,6 @@ name: BNB Governor blacklist delegation PoC
 on:
   push:
     branches: [proof/bnb-governance-blacklist-delegation]
-    paths:
-      - '.github/workflows/bnb-governance-blacklist-delegation.yml'
-      - 'proofs/bnb/GovernorBlacklistDelegationPoC.t.sol'
   workflow_dispatch:
 permissions:
   contents: read
