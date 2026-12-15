@@ -1,0 +1,1 @@
+Second fork test adds a case for a blacklisted staker proposing with delegated voting power through a fresh, unblacklisted delegatee.
