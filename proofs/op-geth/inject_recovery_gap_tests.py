@@ -10,7 +10,9 @@ s += r"""
 // interval ending at block 4 into base, but emits no KeepRecord for block 4.
 func TestRecoveryDropsEligibleKeepNotification(t *testing.T) {
     const (
-        histories = 5
+        firstBlock = 3
+        lastBlock  = 7
+        persistedID = 2
         wpBlocks  = 2
         limit     = 1024 * 1024
     )
@@ -21,8 +23,11 @@ func TestRecoveryDropsEligibleKeepNotification(t *testing.T) {
     }
     defer freezer.Close()
 
+    db := rawdb.NewMemoryDatabase()
+    rawdb.WritePersistentStateID(db, persistedID)
+
     parent := types.EmptyRootHash
-    for i := uint64(1); i <= histories; i++ {
+    for i := firstBlock; i <= lastBlock; i++ {
         root := testutil.RandomHash()
         h := newHistory(root, parent, i, randomStateSet(1), randomTrieNodes(1))
         accountData, storageData, accountIndex, storageIndex, trieNodes := h.encode()
@@ -36,7 +41,7 @@ func TestRecoveryDropsEligibleKeepNotification(t *testing.T) {
     keepFunc := func(record *KeepRecord) { notified <- record }
 
     nbl, err := newNodeBufferList(
-        rawdb.NewMemoryDatabase(), limit, nil, 0, wpBlocks, keepFunc, freezer, true, false,
+        db, limit, nil, 0, wpBlocks, keepFunc, freezer, true, false,
     )
     if err != nil {
         t.Fatalf("recover node buffer list: %v", err)
