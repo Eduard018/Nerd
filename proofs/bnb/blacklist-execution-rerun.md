@@ -1,0 +1,1 @@
+The full execution proof now shortens voting delay, voting period and late quorum extension through the test harness before creating its proposal. It then executes the unchanged production Governor->Timelock->GovHub->StakeHub parameter path.
