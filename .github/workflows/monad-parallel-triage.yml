@@ -1,0 +1,75 @@
+name: Monad Parallel Hypothesis Triage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monad-parallel-hypothesis-triage
+  cancel-in-progress: false
+
+jobs:
+  source-triage:
+    name: "${{ matrix.track }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: semaphore
+            track: "1 — Semaphore coverage"
+            terms: "debug_traceBlockByHash|debug_traceBlockByNumber|Semaphore|semaphore|acquire"
+          - id: response-limits
+            track: "2 — Response-size checks"
+            terms: "response.*size|max.*response|size.*limit|trace.*limit|TooLarge"
+          - id: archive-queues
+            track: "3 — Archive queue bounds"
+            terms: "traverse|queue|concurr|buffered|backpressure|semaphore"
+          - id: stored-frames
+            track: "4 — Stored call-frame bounds"
+            terms: "call.frames|call_frames|trace.*frame|prun|retention|memory.*limit"
+
+    steps:
+      - name: Check out research workspace
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Monad services source
+        uses: actions/checkout@v4
+        with:
+          repository: category-labs/monad-services
+          ref: 0344988a2fffce822b7d367957145d4d668bbeb2
+          path: monad-services
+          persist-credentials: false
+
+      - name: Record bounded source evidence
+        env:
+          TRACK_ID: "${{ matrix.id }}"
+          TRACK_NAME: "${{ matrix.track }}"
+          SEARCH_TERMS: "${{ matrix.terms }}"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p triage
+          OUT="triage/${TRACK_ID}.txt"
+          {
+            echo "STATIC SOURCE TRIAGE — NOT A VULNERABILITY PROOF"
+            echo "Track: ${TRACK_NAME}"
+            echo "Revision: $(git -C monad-services rev-parse HEAD)"
+            echo "Terms: ${SEARCH_TERMS}"
+            echo
+            echo "Matches are leads only. Read surrounding code and trace callers/configuration."
+            echo
+            rg -n -i -C 3 --glob '*.rs' --glob '*.toml' --glob '*.md' \
+              --glob '!target/**' "${SEARCH_TERMS}" monad-services || true
+          } | tee "${OUT}"
+
+      - name: Upload track evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monad-triage-${{ matrix.id }}
+          path: triage/${{ matrix.id }}.txt
+          if-no-files-found: warn
