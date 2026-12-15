@@ -44,6 +44,11 @@ jobs:
           path: monad-services
           persist-credentials: false
 
+      - name: Install search utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+
       - name: Record bounded source evidence
         env:
           TRACK_ID: "${{ matrix.id }}"
