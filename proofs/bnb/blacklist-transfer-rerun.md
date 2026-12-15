@@ -1,0 +1,1 @@
+Expanded fork evidence: non-transferable govBNB transfer fails while delegation still succeeds; additionally a delegation made before blacklisting remains eligible to vote afterwards.
