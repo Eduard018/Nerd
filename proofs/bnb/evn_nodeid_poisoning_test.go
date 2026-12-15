@@ -3,6 +3,7 @@ package eth
 import (
     "testing"
 
+    "github.com/ethereum/go-ethereum/common"
     ethproto "github.com/ethereum/go-ethereum/eth/protocols/eth"
     "github.com/ethereum/go-ethereum/p2p"
     "github.com/ethereum/go-ethereum/p2p/enode"
