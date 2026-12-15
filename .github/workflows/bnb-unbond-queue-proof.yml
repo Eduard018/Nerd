@@ -1,0 +1,44 @@
+name: BNB Unbond Queue Regression Proof
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bnb-unbond-queue-proof.yml'
+      - 'proofs/bnb/UnbondQueueOrderRegression.t.sol'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-contract-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research workspace
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned BNB production contracts
+        uses: actions/checkout@v4
+        with:
+          repository: bnb-chain/bsc-genesis-contract
+          ref: 84641812a013eda1593e058aeed4dc116c7746eb
+          path: bnb-genesis-contract
+          persist-credentials: false
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Install pinned Solidity dependencies
+        working-directory: bnb-genesis-contract
+        run: |
+          npm install --no-audit --no-fund
+          forge install foundry-rs/forge-std --no-commit
+
+      - name: Add isolated regression test
+        run: cp proofs/bnb/UnbondQueueOrderRegression.t.sol bnb-genesis-contract/test/UnbondQueueOrderRegression.t.sol
+
+      - name: Run production StakeCredit regression
+        working-directory: bnb-genesis-contract
+        run: forge test --match-contract UnbondQueueOrderRegressionTest -vvv
+
