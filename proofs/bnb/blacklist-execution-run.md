@@ -1,0 +1,1 @@
+Run the new full governance execution test. It checks whether a blacklisted holder's delegated votes can cross quorum and execute a governance change through a clean delegatee.
