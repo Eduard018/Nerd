@@ -39,7 +39,7 @@ jobs:
             terms: 'call\{|delegatecall|staticcall|transfer\(|safeTransfer|nonReentrant|noReentrant'
           - id: legacy-interfaces
             track: "6 — Deprecated paths and version boundaries"
-            terms: 'deprecated|revert\(\'deprecated\"\)|pragma solidity|fallback\(|receive\("
+            terms: 'deprecated|pragma solidity|fallback|receive'
 
     steps:
       - name: Check out research workspace
