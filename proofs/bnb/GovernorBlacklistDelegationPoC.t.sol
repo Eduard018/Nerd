@@ -158,8 +158,9 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         govToken.delegate(cleanDelegatee);
         assertEq(govToken.getVotes(cleanDelegatee), holderBalance, "delegatee must receive holder's voting power");
 
-        uint256 oldMinDelegation = stakeHub.minDelegationBNBChange();
-        uint256 newMinDelegation = oldMinDelegation == 2 ether ? 3 ether : 2 ether;
+        uint256 oldMaxElected = stakeHub.maxElectedValidators();
+        assertGt(oldMaxElected, 1, "fork should begin with more than one elected validator");
+        uint256 newMaxElected = 1;
 
         address[] memory targets = new address[](1);
         targets[0] = GOV_HUB_ADDR;
@@ -167,8 +168,8 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         bytes[] memory calldatas = new bytes[](1);
         calldatas[0] = abi.encodeWithSignature(
             "updateParam(string,bytes,address)",
-            "minDelegationBNBChange",
-            abi.encode(newMinDelegation),
+            "maxElectedValidators",
+            abi.encode(newMaxElected),
             STAKE_HUB_ADDR
         );
         string memory description = "change StakeHub parameter using blacklisted holder's delegated votes";
@@ -199,9 +200,9 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         governor.execute(proposalId);
 
         assertEq(
-            stakeHub.minDelegationBNBChange(),
-            newMinDelegation,
-            "governance parameter changed using blacklisted holder's delegated voting power"
+            stakeHub.maxElectedValidators(),
+            newMaxElected,
+            "validator election limit changed using blacklisted holder's delegated voting power"
         );
     }
 
