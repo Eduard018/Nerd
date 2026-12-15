@@ -1,0 +1,27 @@
+name: BSC builder report redirect PoC
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/bsc-builder-report-redirect]
+permissions:
+  contents: read
+jobs:
+  redirect-poc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.0'
+          cache: false
+      - name: Checkout pinned in-scope BSC source
+        run: |
+          git clone https://github.com/bnb-chain/bsc.git bsc
+          cd bsc
+          git checkout 23c2aad58dc0bfef4510848d4ebac91cdd4d1916
+      - name: Inject regression/impact test
+        run: cp proofs/bsc/builder_report_redirect_test.go bsc/miner/builder_report_redirect_test.go
+      - name: Run production-code redirect PoC
+        working-directory: bsc
+        run: go test ./miner -run '^TestBuilderIssueClientFollowsUntrustedRedirect$' -count=1 -v
