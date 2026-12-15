@@ -56,4 +56,32 @@ contract EVNNodeIDRegistrationPoC is Deployer {
         assertEq(registered[0][0], thirdPartyNodeID);
         assertEq(registered[1][0], thirdPartyNodeID);
     }
+
+    function testVictimCannotRemoveNodeIDRegisteredByAnotherValidator() public {
+        (address attackerValidator,,,) = _createValidator(2_000 ether);
+        (address victimValidator,,,) = _createValidator(2_000 ether);
+
+        bytes32 victimNodeID =
+            0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef;
+        bytes32[] memory ids = new bytes32[](1);
+        ids[0] = victimNodeID;
+
+        vm.prank(attackerValidator);
+        stakeHub.addNodeIDs(ids);
+
+        // A validator can only edit its own registration. The victim's
+        // remove call cannot clear the attacker's mapping.
+        vm.prank(victimValidator);
+        stakeHub.removeNodeIDs(ids);
+
+        address[] memory validators = new address[](2);
+        validators[0] = attackerValidator;
+        validators[1] = victimValidator;
+        (, bytes32[][] memory registered) = stakeHub.getNodeIDs(validators);
+
+        assertEq(registered[0].length, 1);
+        assertEq(registered[0][0], victimNodeID, "attacker registration should persist");
+        assertEq(registered[1].length, 0, "victim cannot remove another validator's registration");
+    }
+
 }
