@@ -1,0 +1,35 @@
+name: BNB Governor blacklist delegation PoC
+on:
+  push:
+    branches: [proof/bnb-governance-blacklist-delegation]
+    paths:
+      - '.github/workflows/bnb-governance-blacklist-delegation.yml'
+      - 'proofs/bnb/GovernorBlacklistDelegationPoC.t.sol'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fork-poc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned BNB production contracts
+        uses: actions/checkout@v4
+        with:
+          repository: bnb-chain/bsc-genesis-contract
+          ref: 84641812a013eda1593e058aeed4dc116c7746eb
+          path: bnb-genesis-contract
+          persist-credentials: false
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Install pinned Solidity dependencies
+        working-directory: bnb-genesis-contract
+        run: |
+          npm install --no-audit --no-fund
+          forge install foundry-rs/forge-std --no-commit
+      - name: Add fork PoC
+        run: cp proofs/bnb/GovernorBlacklistDelegationPoC.t.sol bnb-genesis-contract/test/GovernorBlacklistDelegationPoC.t.sol
+      - name: Run against an isolated BSC mainnet fork
+        working-directory: bnb-genesis-contract
+        run: forge test --fork-url https://bsc-dataseed.binance.org --match-contract GovernorBlacklistDelegationPoC -vvv
