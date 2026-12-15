@@ -24,22 +24,22 @@ jobs:
         include:
           - id: token-recovery
             track: "1 — Token recovery signatures and replay"
-            terms: "recover\(|recoveredMap|MerkleProof|approvalSignature|_tmSignatureHash"
+            terms: 'recover\(|recoveredMap|MerkleProof|approvalSignature|_tmSignatureHash'
           - id: staking-accounting
             track: "2 — Staking shares, rewards and unbonding"
-            terms: "delegate\(|undelegate\(|unbond\(|claim\(|shares|pooledBNB|unbondSequence|lockedBNBs"
+            terms: 'delegate\(|undelegate\(|unbond\(|claim\(|shares|pooledBNB|unbondSequence|lockedBNBs'
           - id: validator-slashing
             track: "3 — Validator slashing and jail state"
-            terms: "Slash\(|slash\(|felony|downtime|maliciousVote|jailUntil|_felonyRecords"
+            terms: 'Slash\(|slash\(|felony|downtime|maliciousVote|jailUntil|_felonyRecords'
           - id: governance-authorization
             track: "4 — Governance, agents and privileged calls"
-            terms: "onlyGov|onlyCoinbase|onlyProtector|agentToOperator|updateParam|_setProtector"
+            terms: 'onlyGov|onlyCoinbase|onlyProtector|agentToOperator|updateParam|_setProtector'
           - id: cross-contract-calls
             track: "5 — External calls and reentrancy"
-            terms: "call\{|delegatecall|staticcall|transfer\(|safeTransfer|nonReentrant|noReentrant"
+            terms: 'call\{|delegatecall|staticcall|transfer\(|safeTransfer|nonReentrant|noReentrant'
           - id: legacy-interfaces
             track: "6 — Deprecated paths and version boundaries"
-            terms: "deprecated|revert\(\"deprecated\"\)|pragma solidity|fallback\(|receive\("
+            terms: 'deprecated|revert\(\'deprecated\"\)|pragma solidity|fallback\(|receive\("
 
     steps:
       - name: Check out research workspace
