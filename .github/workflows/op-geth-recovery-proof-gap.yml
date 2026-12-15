@@ -1,0 +1,32 @@
+name: op-geth recovered withdrawal proof gap PoC
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/op-geth-recovery-proof-gap]
+permissions:
+  contents: read
+jobs:
+  recovery-proof-gap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned in-scope op-geth source
+        run: |
+          git clone https://github.com/bnb-chain/op-geth.git op-geth
+          cd op-geth
+          git checkout 9ee47798d0a675a4ecf1740a38eed9b235ad1123
+      - name: Set up Go from upstream go.mod
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: op-geth/go.mod
+          cache: false
+      - name: Inject pathdb recovery reproduction
+        run: |
+          cp proofs/op-geth/inject_recovery_gap_tests.py op-geth/inject_recovery_gap_tests.py
+          cd op-geth
+          python3 inject_recovery_gap_tests.py
+      - name: Run pathdb recovery reproduction and proof-index impact test
+        working-directory: op-geth
+        run: |
+          go test ./triedb/pathdb ./core -run 'TestRecoveryDropsEligibleKeepNotification|TestMissingRecoveryCallbackBreaksProposeProofLookup' -count=1 -v
