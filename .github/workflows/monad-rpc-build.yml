@@ -1,0 +1,87 @@
+name: Monad RPC Build Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monad-rpc-build-verification
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out research workspace
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Monad services source
+        uses: actions/checkout@v4
+        with:
+          repository: category-labs/monad-services
+          ref: 0344988a2
+          path: monad-services
+          persist-credentials: false
+
+      - name: Record source identity and build environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "MONAD RPC BUILD VERIFICATION"
+            date -u
+            echo
+            echo "== SOURCE REVISION =="
+            git -C monad-services rev-parse HEAD
+            git -C monad-services status --short
+            echo
+            echo "== CARGO LOCKFILE =="
+            if test -f monad-services/Cargo.lock; then sha256sum monad-services/Cargo.lock; else echo "Cargo.lock missing"; fi
+            echo
+            echo "== RUNNER =="
+            uname -a
+            nproc
+            free -h
+            df -h .
+            echo
+            echo "== PINNED BFT DEPENDENCY =="
+            grep -n 'monad-bft' monad-services/Cargo.toml | head -n 5 || true
+            grep -n '4d03eac861510cb0c09f80221e55b5ac430d09d0' monad-services/Cargo.toml || true
+          } | tee monad-build-manifest.txt
+
+      - name: Install native build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang libclang-dev cmake pkg-config libssl-dev protobuf-compiler libsqlite3-dev
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            monad-services -> target
+
+      - name: Verify formatting of RPC crate
+        working-directory: monad-services
+        run: cargo fmt --all -- --check
+
+      - name: Compile Monad RPC and its test targets
+        working-directory: monad-services
+        env:
+          CARGO_TERM_COLOR: always
+        run: cargo check --locked -p monad-rpc --all-targets
+
+      - name: Save build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monad-rpc-build-evidence
+          path: |
+            monad-build-manifest.txt
+            monad-services/Cargo.lock
+          if-no-files-found: warn
