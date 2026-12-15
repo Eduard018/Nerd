@@ -2,6 +2,9 @@ name: Monad Parallel Hypothesis Triage
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/monad-parallel-triage.yml'
 
 permissions:
   contents: read
