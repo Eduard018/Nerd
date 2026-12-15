@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Checkout pinned upstream source
         run: |
-          git clone https://github.com/category-labs/monad-bft.git upstream
+          git clone --recurse-submodules https://github.com/category-labs/monad-bft.git upstream
           cd upstream
           git checkout df4e450d230c2073c6f05675d93e5d804efb8ed5
       - name: Inject regression assertion
