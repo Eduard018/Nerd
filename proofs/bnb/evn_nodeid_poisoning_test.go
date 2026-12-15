@@ -55,4 +55,13 @@ func TestOnChainRegisteredThirdPartyNodeIDExcludedFromTransactionGossip(t *testi
     if recipients[0].NodeID() != ordinaryID {
         t.Fatalf("transaction gossip recipient = %s, want ordinary peer %s", recipients[0].NodeID(), ordinaryID)
     }
+
+    victimIncluded := false
+    for _, recipient := range recipients {
+        if recipient.NodeID() == victimID {
+            victimIncluded = true
+        }
+    }
+    t.Logf("on-chain NodeID match classified unrelated peer as EVN: %t", victim.EVNPeerFlag.Load())
+    t.Logf("transaction gossip recipient count: %d; unrelated peer included: %t", len(recipients), victimIncluded)
 }
