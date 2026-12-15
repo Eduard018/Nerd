@@ -124,6 +124,16 @@ contract GovernorBlacklistDelegationPoC is Deployer {
     function testBlacklistedHolderCanExecuteStakeHubParameterChangeThroughDelegatee() public {
         (address validator,,,) = _createValidator(2_000 ether);
 
+        // Harness-only timing adjustment: keep the real vote/proposal path, but
+        // shorten protocol parameters so the fork test does not roll millions
+        // of BSC blocks and depend on a remote EIP-2935 history trie.
+        vm.prank(GOV_HUB_ADDR);
+        governor.updateParam("votingDelay", abi.encode(uint256(1)));
+        vm.prank(GOV_HUB_ADDR);
+        governor.updateParam("votingPeriod", abi.encode(uint256(10)));
+        vm.prank(GOV_HUB_ADDR);
+        governor.updateParam("minPeriodAfterQuorum", abi.encodePacked(uint64(1)));
+
         address holder = _getNextUserAddress();
         address cleanDelegatee = _getNextUserAddress();
 
@@ -169,8 +179,8 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         uint256 proposalId = governor.propose(targets, values, calldatas, description);
 
         // A direct ballot from the blacklisted token owner is rejected.
-        vm.roll(block.number + 10);
-        vm.warp(block.timestamp + 1 days);
+        vm.roll(block.number + 2);
+        vm.warp(block.timestamp + 2);
         vm.prank(holder);
         vm.expectRevert(BSCGovernor.InBlackList.selector);
         governor.castVote(proposalId, 1);
