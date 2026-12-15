@@ -27,7 +27,7 @@ func TestRecoveryDropsEligibleKeepNotification(t *testing.T) {
     rawdb.WritePersistentStateID(db, persistedID)
 
     parent := types.EmptyRootHash
-    for i := firstBlock; i <= lastBlock; i++ {
+    for i := uint64(firstBlock); i <= uint64(lastBlock); i++ {
         root := testutil.RandomHash()
         h := newHistory(root, parent, i, randomStateSet(1), randomTrieNodes(1))
         accountData, storageData, accountIndex, storageIndex, trieNodes := h.encode()
