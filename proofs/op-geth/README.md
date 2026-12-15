@@ -15,3 +15,5 @@ Tests:
 2. A ProofKeeper test exercises the production proof index and query path with a missing block-4 proof followed by block 6. It should show block 4 resolving to block 6's proof (mismatch) and block 6 resolving to a missing proof.
 
 These are local unit/regression reproductions only. They do not contact a live network. A full mainnet-fork reproduction and verification that a real op-proposer/withdrawal flow is blocked are still required before any bounty submission.
+
+PoC branch updated with a second test covering ProofKeeper's block-ID/index mismatch behavior.
