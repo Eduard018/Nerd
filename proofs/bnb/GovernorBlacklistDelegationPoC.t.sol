@@ -70,4 +70,54 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         assertEq(countedWeight, holderBalance, "blacklisted holder's votes were counted");
         assertTrue(governor.hasVoted(proposalId, cleanDelegatee), "clean delegatee's ballot was recorded");
     }
+
+    function testBlacklistedHolderCanProposeThroughCleanDelegatee() public {
+        (address validator,,,) = _createValidator(2_000 ether);
+
+        // Bootstrap proposal eligibility through a separate clean staker.
+        address bootstrapper = _getNextUserAddress();
+        vm.deal(bootstrapper, 20_000_000 ether);
+        vm.startPrank(bootstrapper);
+        stakeHub.delegate{value: 10_000_000 ether}(validator, false);
+        govToken.delegate(bootstrapper);
+        vm.stopPrank();
+
+        // Holder's own stake is enough to clear the proposal threshold.
+        address holder = _getNextUserAddress();
+        address cleanDelegatee = _getNextUserAddress();
+        vm.deal(holder, 200_000 ether);
+        vm.prank(holder);
+        stakeHub.delegate{value: 100_000 ether}(validator, false);
+        uint256 holderBalance = govToken.balanceOf(holder);
+        assertGt(holderBalance, governor.proposalThreshold(), "stake must clear proposal threshold");
+
+        // Apply the governance freeze first.
+        vm.prank(GOVERNOR_PROTECTOR);
+        governor.addToBlackList(holder);
+        assertTrue(governor.blackList(holder), "holder must be blacklisted");
+
+        // Despite the freeze, the holder can still move its voting power to a clean EOA.
+        vm.prank(holder);
+        govToken.delegate(cleanDelegatee);
+        assertEq(govToken.getVotes(cleanDelegatee), holderBalance, "delegated power should remain available");
+
+        address[] memory targets = new address[](1);
+        targets[0] = GOV_HUB_ADDR;
+        uint256[] memory values = new uint256[](1);
+        bytes[] memory calldatas = new bytes[](1);
+        string memory description = "blacklisted holder proposal via clean delegate";
+
+        vm.roll(block.number + 1);
+        vm.prank(cleanDelegatee);
+        uint256 proposalId = governor.propose(targets, values, calldatas, description);
+
+        vm.roll(block.number + 1);
+        vm.warp(block.timestamp + 3);
+
+        vm.prank(cleanDelegatee);
+        uint256 countedWeight = governor.castVote(proposalId, 1);
+        assertEq(countedWeight, holderBalance, "blacklisted holder's voting power counted");
+        assertTrue(governor.hasVoted(proposalId, cleanDelegatee), "delegated proposer cast the vote");
+    }
+
 }
