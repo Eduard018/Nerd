@@ -4,7 +4,6 @@ import (
     "testing"
 
     "github.com/ethereum/go-ethereum/common"
-    "github.com/ethereum/go-ethereum/core/rawdb"
     "github.com/ethereum/go-ethereum/triedb/pathdb"
     "github.com/stretchr/testify/require"
 )
