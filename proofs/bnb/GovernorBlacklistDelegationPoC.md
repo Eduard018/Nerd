@@ -1,0 +1,1 @@
+Forked BSC PoC added. See GovernorBlacklistDelegationPoC.t.sol and the matching GitHub Actions workflow. This hypothesis tests whether a blacklisted GovBNB holder can still make voting power count by delegating to a clean EOA.
