@@ -1,0 +1,62 @@
+name: Bug Hunt Environment Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Inspect environment
+        shell: bash
+        run: |
+          set -u
+          OUT=bug-hunt-preflight.txt
+          {
+            echo "BUG-HUNT ENVIRONMENT PREFLIGHT"
+            date -u
+            echo
+            echo "== SYSTEM =="
+            uname -a
+            echo
+            echo "== REPOSITORY =="
+            git remote -v || true
+            git status --short --branch || true
+            echo
+            echo "== TOOLS =="
+            for tool in git python3 python node npm cargo rustc cmake clang++ make; do
+              if command -v "$tool" >/dev/null 2>&1; then
+                printf '%-10s %s\n' "$tool" "$(command -v "$tool")"
+              else
+                printf '%-10s NOT INSTALLED\n' "$tool"
+              fi
+            done
+            echo
+            echo "== VERSIONS =="
+            git --version
+            python3 --version
+            cargo --version 2>&1 || true
+            rustc --version 2>&1 || true
+            cmake --version 2>&1 | head -n 1 || true
+            echo
+            echo "== RESOURCES =="
+            nproc
+            free -h
+            df -h .
+            echo
+            echo "This job only inspects its temporary GitHub-hosted runner."
+            echo "It does not install packages or contact any Monad RPC endpoint."
+          } | tee "$OUT"
+
+      - name: Save report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bug-hunt-preflight-report
+          path: bug-hunt-preflight.txt
+          if-no-files-found: error
