@@ -153,7 +153,12 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         governor.addToBlackList(holder);
         assertTrue(governor.blackList(holder), "holder must be blacklisted");
 
-        // Blacklisted owner still delegates the votes to a new clean address.
+        // The non-transferable GovToken cannot be moved to the clean account,
+        // but its voting power can still be delegated after the blacklist.
+        vm.expectRevert();
+        vm.prank(holder);
+        govToken.transfer(cleanDelegatee, holderBalance);
+
         vm.prank(holder);
         govToken.delegate(cleanDelegatee);
         assertEq(govToken.getVotes(cleanDelegatee), holderBalance, "delegatee must receive holder's voting power");
@@ -204,6 +209,50 @@ contract GovernorBlacklistDelegationPoC is Deployer {
             newMaxElected,
             "validator election limit changed using blacklisted holder's delegated voting power"
         );
+    }
+
+
+    function testBlacklistDoesNotRevokeDelegationCreatedBeforeBlacklist() public {
+        (address validator,,,) = _createValidator(2_000 ether);
+
+        address proposer = _getNextUserAddress();
+        vm.deal(proposer, 20_000_000 ether);
+        vm.startPrank(proposer);
+        stakeHub.delegate{value: 10_000_000 ether}(validator, false);
+        govToken.delegate(proposer);
+        vm.stopPrank();
+
+        address holder = _getNextUserAddress();
+        address cleanDelegatee = _getNextUserAddress();
+        vm.deal(holder, 200_000 ether);
+        vm.prank(holder);
+        stakeHub.delegate{value: 100_000 ether}(validator, false);
+        uint256 holderBalance = govToken.balanceOf(holder);
+
+        // Delegate while not blacklisted, then apply the governance freeze.
+        vm.prank(holder);
+        govToken.delegate(cleanDelegatee);
+        assertEq(govToken.getVotes(cleanDelegatee), holderBalance);
+        vm.prank(GOVERNOR_PROTECTOR);
+        governor.addToBlackList(holder);
+
+        address[] memory targets = new address[](1);
+        targets[0] = GOV_HUB_ADDR;
+        uint256[] memory values = new uint256[](1);
+        bytes[] memory calldatas = new bytes[](1);
+        vm.roll(block.number + 1);
+        vm.prank(proposer);
+        uint256 proposalId = governor.propose(targets, values, calldatas, "pre-existing delegated votes survive blacklist");
+
+        vm.roll(block.number + 2);
+        vm.warp(block.timestamp + 2);
+        vm.prank(holder);
+        vm.expectRevert(BSCGovernor.InBlackList.selector);
+        governor.castVote(proposalId, 1);
+
+        vm.prank(cleanDelegatee);
+        uint256 counted = governor.castVote(proposalId, 1);
+        assertEq(counted, holderBalance, "pre-blacklist delegated voting power remains active");
     }
 
 }
