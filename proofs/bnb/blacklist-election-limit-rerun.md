@@ -1,0 +1,1 @@
+The governance action now targets StakeHub.maxElectedValidators = 1 to demonstrate a blacklisted holder's delegated voting power can pass and execute a consensus-critical validator-election parameter change.
