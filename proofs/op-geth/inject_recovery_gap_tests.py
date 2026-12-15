@@ -10,7 +10,7 @@ s += r"""
 // interval ending at block 4 into base, but emits no KeepRecord for block 4.
 func TestRecoveryDropsEligibleKeepNotification(t *testing.T) {
     const (
-        firstBlock = 3
+        firstBlock = 1
         lastBlock  = 7
         persistedID = 2
         wpBlocks  = 2
