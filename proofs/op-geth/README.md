@@ -19,3 +19,5 @@ These are local unit/regression reproductions only. They do not contact a live n
 PoC branch updated with a second test covering ProofKeeper's block-ID/index mismatch behavior.
 
 Recovery test fixture now starts at persisted state ID 2 so the missing callback is a middle proposal boundary (block 4), matching the ProofKeeper index-gap test.
+
+Fixed uint64 typing in the recovery fixture; rerunning upstream tests.
