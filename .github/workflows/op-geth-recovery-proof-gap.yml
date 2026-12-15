@@ -24,6 +24,7 @@ jobs:
       - name: Inject pathdb recovery reproduction
         run: |
           cp proofs/op-geth/inject_recovery_gap_tests.py op-geth/inject_recovery_gap_tests.py
+          cp proofs/op-geth/proof_keeper_gap_test.go op-geth/core/proof_keeper_gap_test.go
           cd op-geth
           python3 inject_recovery_gap_tests.py
       - name: Run pathdb recovery reproduction and proof-index impact test
