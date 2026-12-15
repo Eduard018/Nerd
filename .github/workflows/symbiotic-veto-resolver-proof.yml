@@ -1,0 +1,39 @@
+name: Symbiotic VetoSlasher Resolver Removal Regression
+
+on:
+  push:
+    branches:
+      - proof/symbiotic-resolver-removal-gap
+    paths:
+      - '.github/workflows/symbiotic-veto-resolver-proof.yml'
+      - 'proofs/symbiotic/VetoSlasherResolverRemovalRegression.t.sol'
+
+permissions:
+  contents: read
+
+jobs:
+  real-contract-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout research workspace
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned Symbiotic core
+        uses: actions/checkout@v4
+        with:
+          repository: symbioticfi/core
+          ref: c2735041d43b6139516314ff1c55b1c61632d41d
+          path: symbiotic-core
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Add isolated regression test
+        run: cp proofs/symbiotic/VetoSlasherResolverRemovalRegression.t.sol symbiotic-core/test/VetoSlasherResolverRemovalRegression.t.sol
+
+      - name: Run upstream VetoSlasher regression
+        working-directory: symbiotic-core
+        run: forge test --match-contract VetoSlasherResolverRemovalRegressionTest -vvv
