@@ -1,0 +1,60 @@
+name: BNB EVN arbitrary NodeID registration PoC
+on:
+  push:
+    branches: [proof/bnb-evn-nodeid-poisoning]
+    paths:
+      - '.github/workflows/bnb-evn-nodeid-poisoning.yml'
+      - 'proofs/bnb/EVNNodeIDRegistrationPoC.t.sol'
+      - 'proofs/bnb/evn_nodeid_poisoning_test.go'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-registration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned BNB genesis contracts
+        uses: actions/checkout@v4
+        with:
+          repository: bnb-chain/bsc-genesis-contract
+          ref: 84641812a013eda1593e058aeed4dc116c7746eb
+          path: bnb-genesis-contract
+          persist-credentials: false
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Install Solidity dependencies
+        working-directory: bnb-genesis-contract
+        run: |
+          npm install --no-audit --no-fund
+          forge install foundry-rs/forge-std --no-commit
+      - name: Add fork PoC
+        run: cp proofs/bnb/EVNNodeIDRegistrationPoC.t.sol bnb-genesis-contract/test/EVNNodeIDRegistrationPoC.t.sol
+      - name: Run against isolated BSC mainnet fork
+        working-directory: bnb-genesis-contract
+        run: forge test --fork-url https://bsc-dataseed.binance.org --match-contract EVNNodeIDRegistrationPoC -vvv
+
+  client-classification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned BNB client
+        uses: actions/checkout@v4
+        with:
+          repository: bnb-chain/bsc
+          ref: 23c2aad58dc0bfef4510848d4ebac91cdd4d1916
+          path: bsc-client
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: bsc-client/go.mod
+          cache: true
+          cache-dependency-path: bsc-client/go.sum
+      - name: Add actual peer-set regression test
+        run: cp proofs/bnb/evn_nodeid_poisoning_test.go bsc-client/eth/evn_nodeid_poisoning_test.go
+      - name: Run client EVN classification and transaction-recipient test
+        working-directory: bsc-client
+        run: go test ./eth -run '^TestOnChainRegisteredThirdPartyNodeIDExcludedFromTransactionGossip$' -count=1 -v
