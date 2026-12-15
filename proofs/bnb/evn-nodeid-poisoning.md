@@ -1,0 +1,1 @@
+This PoC tests two linked effects: StakeHub accepts an arbitrary NodeID under validator authorization without a NodeID proof-of-possession, and the BSC client classifies any connected peer with a matching on-chain NodeID as EVN, excluding EVN peers from transaction gossip recipients.
