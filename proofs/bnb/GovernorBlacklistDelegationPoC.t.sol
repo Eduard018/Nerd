@@ -120,4 +120,79 @@ contract GovernorBlacklistDelegationPoC is Deployer {
         assertTrue(governor.hasVoted(proposalId, cleanDelegatee), "delegated proposer cast the vote");
     }
 
+
+    function testBlacklistedHolderCanExecuteStakeHubParameterChangeThroughDelegatee() public {
+        (address validator,,,) = _createValidator(2_000 ether);
+
+        address holder = _getNextUserAddress();
+        address cleanDelegatee = _getNextUserAddress();
+
+        // Size the holder's delegation so it clears the live proposal threshold
+        // and quorum even after its stake is included in totalSupply.
+        uint256 quorumBefore = governor.quorumVotes();
+        uint256 proposalThreshold = governor.proposalThreshold();
+        uint256 stakeAmount = quorumBefore * 3 + proposalThreshold * 2 + 1 ether;
+        vm.deal(holder, stakeAmount + 1 ether);
+
+        vm.prank(holder);
+        stakeHub.delegate{value: stakeAmount}(validator, false);
+        uint256 holderBalance = govToken.balanceOf(holder);
+        assertGt(holderBalance, proposalThreshold, "holder stake must exceed proposal threshold");
+
+        vm.prank(GOVERNOR_PROTECTOR);
+        governor.addToBlackList(holder);
+        assertTrue(governor.blackList(holder), "holder must be blacklisted");
+
+        // Blacklisted owner still delegates the votes to a new clean address.
+        vm.prank(holder);
+        govToken.delegate(cleanDelegatee);
+        assertEq(govToken.getVotes(cleanDelegatee), holderBalance, "delegatee must receive holder's voting power");
+
+        uint256 oldMinDelegation = stakeHub.minDelegationBNBChange();
+        uint256 newMinDelegation = oldMinDelegation == 2 ether ? 3 ether : 2 ether;
+
+        address[] memory targets = new address[](1);
+        targets[0] = GOV_HUB_ADDR;
+        uint256[] memory values = new uint256[](1);
+        bytes[] memory calldatas = new bytes[](1);
+        calldatas[0] = abi.encodeWithSignature(
+            "updateParam(string,bytes,address)",
+            "minDelegationBNBChange",
+            abi.encode(newMinDelegation),
+            STAKE_HUB_ADDR
+        );
+        string memory description = "change StakeHub parameter using blacklisted holder's delegated votes";
+
+        // The clean delegatee now meets the proposal threshold.
+        vm.roll(block.number + 1);
+        vm.prank(cleanDelegatee);
+        uint256 proposalId = governor.propose(targets, values, calldatas, description);
+
+        // A direct ballot from the blacklisted token owner is rejected.
+        vm.roll(block.number + 10);
+        vm.warp(block.timestamp + 1 days);
+        vm.prank(holder);
+        vm.expectRevert(BSCGovernor.InBlackList.selector);
+        governor.castVote(proposalId, 1);
+
+        // The clean delegatee's ballot carries the blacklisted owner's full weight.
+        vm.prank(cleanDelegatee);
+        uint256 voteWeight = governor.castVote(proposalId, 1);
+        assertEq(voteWeight, holderBalance, "blacklisted holder's votes counted through delegatee");
+
+        // Finish voting, queue through the timelock, and execute on the fork.
+        uint256 deadline = governor.proposalDeadline(proposalId);
+        vm.roll(deadline + 1);
+        vm.warp(block.timestamp + 10 days);
+        governor.queue(proposalId);
+        vm.warp(block.timestamp + 102 days);
+        governor.execute(proposalId);
+
+        assertEq(
+            stakeHub.minDelegationBNBChange(),
+            newMinDelegation,
+            "governance parameter changed using blacklisted holder's delegated voting power"
+        );
+    }
+
 }
