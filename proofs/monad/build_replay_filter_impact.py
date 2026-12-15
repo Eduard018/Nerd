@@ -27,6 +27,17 @@ mod impact_tests {
     use super::{replay_filter::ReplayFilter, SessionError};
 
     #[test]
+    fn ordinary_nonce_duplicate_is_rejected_as_control() {
+        let mut filter = ReplayFilter::new();
+        assert!(filter.check(7).is_ok());
+        filter.update(7);
+        assert!(matches!(
+            filter.check(7),
+            Err(SessionError::NonceDuplicate { counter: 7 })
+        ));
+    }
+
+    #[test]
     fn max_nonce_is_accepted_more_than_once() {
         let mut filter = ReplayFilter::new();
         let nonce = u64::MAX;
