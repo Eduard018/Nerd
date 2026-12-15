@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: category-labs/monad-services
-          ref: 0344988a2
+          ref: 0344988a2fffce822b7d367957145d4d668bbeb2
           path: monad-services
           persist-credentials: false
 
