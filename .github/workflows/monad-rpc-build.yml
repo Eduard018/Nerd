@@ -77,6 +77,9 @@ jobs:
         working-directory: monad-services
         env:
           CARGO_TERM_COLOR: always
+          # monad-triedb's bindgen parses a C++ header (bytes32.h).
+          # Force libclang to use C++ mode so constexpr is recognized.
+          BINDGEN_EXTRA_CLANG_ARGS: "-x c++ -std=c++17"
         run: cargo check --locked -p monad-rpc --all-targets
 
       - name: Save build evidence
