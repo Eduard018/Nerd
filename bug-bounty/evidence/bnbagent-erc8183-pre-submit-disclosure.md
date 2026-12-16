@@ -179,3 +179,36 @@ The test uses a synthetic `SubmissionTooLate` exception; it does not yet
 demonstrate that an attacker-controlled short deadline reliably causes the
 real deployed contract to revert after upload. It also does not demonstrate
 the subsequent escrow refund on a BSC mainnet fork.
+
+
+## Material eligibility / duplicate caveats found during final review
+
+1. The BNB documentation explicitly describes the FastAPI serving layer as
+   **reference example code, not SDK API**. The affected helper
+   `ERC8183JobOps` is part of the SDK, but the unauthenticated HTTP route is in
+   `python/examples/agent-server/`. The repository itself is explicitly
+   in-scope; nevertheless, eligibility of a vulnerability that depends on the
+   copied reference server should be confirmed by triage rather than assumed.
+   See https://docs.bnbchain.org/developer-kit/bnbagent-sdk/architecture/
+
+2. The cache/status/provider logic was introduced in commit
+   `137aa06ecc2baf5eb20c66c98dc245855f20a21b`, whose message says it addresses
+   SDK bounty findings including **SRC-1623**. That change added the
+   provider/status checks after the cache and local-file fast paths, and added
+   tests for foreign providers and unsubmitted jobs without cached/local data.
+   The public commit describes SRC-1623 as response-lookup limits; the original
+   report is not public in the repository. Because this lead concerns the same
+   response-lookup path and may be an incomplete edge of that prior fix, there
+   is a material duplicate/known-issue risk. Do not submit until the original
+   SRC-1623 scope is clarified or the programme confirms this distinct
+   cache-before-status disclosure was not part of the prior finding.
+
+3. BNB's VRC requires a **mainnet-fork PoC** and says unit tests alone are not
+   accepted. The executed source-method harness in this evidence pack is not
+   that fork PoC. No Anvil/Foundry fork was run in this environment.
+
+4. BNB policy prohibits AI-generated/automated reports that lack the
+   researcher's own independent analysis. The notes and harness in this branch
+   are internal research material, not a report to submit verbatim.
+
+These caveats are substantive. The finding is **not yet cleared for submission**.
