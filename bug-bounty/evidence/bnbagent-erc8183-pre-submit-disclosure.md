@@ -142,3 +142,40 @@ Before submission:
 - submit only through the official BNB bounty platform.
 
 No report has been submitted and no programme has been contacted.
+
+
+## Additional exact-method execution (20:xx UTC, 16 Dec 2026)
+
+A second isolated run copied the complete upstream method bodies for
+`ERC8183JobOps.submit_result()` and
+`ERC8183JobOps._get_response_uncached()` from the source revision above into a
+Python harness, with only storage, chain, manifest, and RPC dependencies stubbed.
+The local-storage filename/write/read behavior was mirrored from
+`LocalStorageProvider`. The HTTP route was exercised with FastAPI/HTTPX; no
+authentication dependency was added, matching the route implementation. This
+is stronger than the earlier simplified harness, but it is still **not** an
+import/run of the full upstream package.
+
+Observed output:
+
+```text
+[ERC8183JobOps] submit(42) failed: SubmissionTooLate: deadline elapsed after upload
+SUBMIT: {'success': False, 'error': 'SubmissionTooLate: deadline elapsed after upload', 'error_code': 'internal_error', 'retryable': True}
+HTTP: 200 CONFIDENTIAL-DELIVERABLE
+STATUS READS: 0
+AFTER RESTART: deliverable returned from local file; status reads: 0
+NEGATIVE CONTROL: {'success': False, 'error': 'Response not found for job 42', 'error_code': 'not_found'} status reads: 1
+```
+
+Interpretation:
+- The exact source method ordering leaves the uploaded URL cached when submit
+  fails.
+- The exact source resolver returns from that cache before calling `get_job`.
+- With the URL cache absent after a simulated restart, the local file fallback
+  also returns before calling `get_job`.
+- Without either cached URL or local file, the same FUNDED status is rejected.
+
+The test uses a synthetic `SubmissionTooLate` exception; it does not yet
+demonstrate that an attacker-controlled short deadline reliably causes the
+real deployed contract to revert after upload. It also does not demonstrate
+the subsequent escrow refund on a BSC mainnet fork.
