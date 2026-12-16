@@ -85,7 +85,7 @@ class ManifestReplica:
         }
 
     def manifest_hash(self):
-        return b"\\x11" * 32
+        return bytes([0x11]) * 32
 
 
 class SourceDerivedJobOps:
