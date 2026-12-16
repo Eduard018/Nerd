@@ -4,7 +4,7 @@
 - Programme: BNB Chain Bug Bounty
 - Policy: https://bugbounty.bnbchain.org/scope-policy
 - Exact in-scope asset: https://github.com/bnb-chain/opbnb
-- Policy explicitly lists `bnb-chain/opbnb`? **No.** The policy currently lists `bnb-chain/opbnb` only if present in the live ecosystem-partner asset listing; the general BNB asset table lists `bnb-chain/opbnb`? It does not list it in the BNB Chain component table. Therefore no bounty eligibility is asserted for this repository from the policy page alone.
+- The policy explicitly lists `https://github.com/bnb-chain/opbnb` under opBNB client implementations. The asset is in scope; no special ecosystem-partner lookup is needed.
 - Research performed was limited to public source and public pull-request metadata. No live services were contacted.
 
 ## Targets and source reviewed
