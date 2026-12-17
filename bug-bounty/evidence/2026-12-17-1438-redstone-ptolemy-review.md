@@ -137,3 +137,19 @@ No reportable issue established. Keep as a future source-review target only afte
 - New local builds run: 0
 - Production interactions: 0
 - Reports submitted: 0
+
+
+## Additional platform and policy verification (completed 2026-12-17 14:38 UTC)
+- BNB official Scope & Policy freshly retrieved: `bnb-chain/bsc`, `bnb-chain/reth`, and `bnb-chain/reth-bsc` are explicitly in scope. DoS, known issues/audit findings, third-party assets and issues without security impact are excluded. Reports require independent human analysis and PoC; automated/scripted/AI-generated reports are prohibited. https://bugbounty.bnbchain.org/scope-policy
+- BNB official VRC page confirms protocol/code-level DoS may be considered if demonstrated via code review, unit tests or forked testnet, but live production flooding is prohibited. https://bugbounty.bnbchain.org/vrc
+- YesWeHack public program directory currently shows Telenor Sweden (20 scopes; updated 16 Dec), FDJ United (33 scopes; updated 16 Dec), Ezviz (21 scopes; updated 16 Dec), Infomaniak (58 scopes; updated 15 Dec), Kiteworks (12 scopes; updated 15 Dec), and Tencent (2 scopes; updated 15 Dec). https://yeswehack.com/programs
+- YesWeHack Hacktivity lists new reports dated 17 Dec across hard-coded credentials, business logic errors and information disclosure; public report titles do not establish exploitable targets or permission to test other assets. https://yeswehack.com/hacktivity
+- Bugcrowd Capable for Confluence official engagement is active/ongoing. Scope is only the declared Capable for Confluence targets; customer cloud instances and data are out of scope; automated scanners, DoS, and third-party Atlassian bugs are excluded. https://bugcrowd.com/engagements/capableforconfluence-market
+- Code4rena official homepage states the platform is closed; reports and competitor statistics remain available. No current C4 contest can be selected. https://code4rena.com/
+- Cantina current public listing includes a public Cantina Bounty covering only `cantina.xyz` and `spearbit.com`, up to $5,000. Other Cantina-hosted program listings remain separately active; a tracker lists Rain, Concrete, Reserve, Midas and others, but their exact policies must be read individually before testing. https://bugbounty.fyi/companies/cantina.xyz
+- Sherlock: public new-program tracker lists Mezzanine, launched 14 Dec 2026, up to $250,000. This was not treated as authorization because official current scope/policy and Audit Engine/contest status were not independently resolved in this run. https://bugbounty.fyi/research/new-bug-bounty-programs
+- Hats Finance: official documentation describes bug-bounty vaults and encrypted reporting to each vault committee, but no currently active, specific vault target and current scope were established. https://docs.hats.finance/welcome-to-hats-finance/bug-bounties
+- Intigriti: public listing confirms Hostinger Sprint as a new 7-asset programme; complete primary policy was not retrieved, so no testing was performed. https://bugbounty.fyi/programs/new
+- HackerOne: public new-campaign freeze remains through 11 Jan 2027 UTC; previously booked campaigns continue. https://docs.hackerone.com/en/articles/18777795-december-2026-changelog
+- Fresh public scope tracker: WP Engine re-listed on Intigriti on 17 Dec; Nemetschek renamed on Bugcrowd; Altera and Kinepolis removed from Intigriti; Monash University added 25 assets. https://bugbountytips.org/changes
+- Immunefi remained excluded.
