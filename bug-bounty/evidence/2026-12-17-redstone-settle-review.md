@@ -83,3 +83,15 @@ Not applicable. No PoC was written or run. No command output is claimed.
 - Fork tests executed: 0
 - Production interactions: 0
 - Reports submitted: 0
+
+
+## Follow-up known-issues comparison (17 Dec 2026)
+Fetched current `main` version of `packages/redstone-oev/audits/SNAP_KNOWN_ISSUES.md` (blob `ff7b7cf114f2a7fa84ac38153b5f4b3aa89251df`). It lists seven accepted behaviors:
+- REDS-1: caller-only sanctions screening; documented token issuer/KYC assumptions.
+- REDS-2: live decimals change can loosen maxPrice; requires issuer changing decimals.
+- REDS-3: `sellReceived` does not screen filler; no filler is enabled on mainnet and owner can disable.
+- REDS-4: booking deposits all held stable; funds all reach vault and exposure is reduced per request.
+- REDS-5: another KYC'd holder can name SNAP as OpenEden receiver and temporarily delay booking; funds return to the holder or SNAP depending on completion/cancellation, no loss.
+- REDS-6: two SNAPs can double-count Morpho liquidity for `maxAmountIn`; actual withdrawal reverts and seller keeps tokens.
+- REDS-7: maxPrice rounding tolerance below one stable base unit; cap is a sanity limit, sale price still follows feed less discount.
+All seven were excluded from new-finding consideration. REDS-5 overlaps the earlier queued-redemption hypothesis and is now explicitly rejected as known. REDS-6 explains why the liquidity-cap hypothesis is not a fund-loss path.
