@@ -18,7 +18,7 @@ No new confirmed, submission-ready vulnerability. Immunefi excluded. No programm
 - Osero SDK and Swap API Sherlock programme snapshot: https://bugbounty.fyi/programs/osero-sdk-and-swap-api
   - Active; in-scope source is `osero-io/kit`, package `@osero/client@1.1.0`, exact commit `63f918f27851b2a547f2d39bafba1e7c3ea14a5c`.
   - API scope is only GET /v1/swap/assets, POST /v1/swap/quote, POST /v1/swap/quote/refresh, GET /v1/swap/status/:txHash and GET /health on api.osero.org and api-dev.osero.org.
-  - Custom smart contracts are explicitly out of scope. POC required. No test fee listed in the Sherlock tracker; confirm official live policy before any submission.
+  - Custom smart contracts are explicitly out of scope. Public policy snapshot indicates a 250 USDC submission deposit for paid reports; no deposit paid and no report attempted.
 
 ## Osero source review (actual pinned commit)
 Repository tree retrieved through connected GitHub integration at commit `63f918f27851b2a547f2d39bafba1e7c3ea14a5c`. Files inspected:
@@ -32,22 +32,41 @@ Repository tree retrieved through connected GitHub integration at commit `63f918
 
 ### Lead A — hosted quote approval calldata
 The public release-findings document describes F03: hosted quote approval calldata integrity. Treat that as a publicly documented known issue / duplicate risk, not a fresh discovery.
-Important source comparison: at the bounty-pinned commit, `api.ts` calls `assertApprovalCalldata()` for each approval step. It decodes ERC-20 calldata, requires `approve(spender, requiredAmount)`, and compares against canonical ABI encoding to reject trailing bytes. The same quote invariant function binds refresh wallet, input amount, requested assets, chain metadata, provider, slippage, and referral fields.
-Decision: the documented historical concern is materially addressed in this pinned snapshot for approval calldata. No report.
-Source lines (approx.): `api.ts:2269-2415`, `api.ts:2415-2485`.
+At the bounty-pinned commit, `api.ts` calls `assertApprovalCalldata()` for each approval step. It decodes ERC-20 calldata, requires `approve(spender, requiredAmount)`, and compares against canonical ABI encoding to reject trailing bytes. Quote invariants also bind refresh wallet, input amount, requested assets, chain metadata, provider, slippage, and referral fields.
+Decision: the historical approval-calldata concern is materially addressed in this pinned snapshot. No report.
+Source: `api.ts` around lines 2269–2485.
 
-### Lead B — hosted execution transaction semantics
-The decoder validates the execution transaction's source chain and sender using `assertPreparedTransaction()`, but the source reviewed here does not locally decode/semantically constrain the execution-step recipient and calldata in the same way it constrains approval calldata. The hosted API returns transaction data that the SDK later turns into a wallet execution plan.
-This is only an unresolved trust-boundary question, not a demonstrated vulnerability: the SDK is explicitly a hosted-swap client and the Osero API is a first-party quote/route authority; a malicious or compromised API response is not yet shown to be within the threat model. No user wallet signed or broadcast anything. Do not report without proving a realistic attacker-controlled API response path that does not require compromising Osero's own trusted service, and without showing meaningful impact under the published policy.
-Relevant source: `packages/client/src/lib/api.ts` (`assertSwapQuoteInvariants`, `assertPreparedTransaction`, `prepareHostedWorkflow`).
+### Lead B — hosted execution transaction semantics (duplicate confirmed)
+The SDK validates the hosted execution transaction's source chain and sender but does not apply the same semantic calldata constraints to its recipient/calldata as it does to approval steps. This initially appeared worth investigating.
+GitHub issue search then found an existing public report:
+- https://github.com/osero-io/kit/issues/120 — opened 27 Nov 2026; describes insufficient validation of the hosted execution-step transaction and an attacker-chosen destination. This is the same lead and predates this run.
+Decision: reject as a known/duplicate finding. Do not reproduce or resubmit.
 
-### Lead C — execution plan account/chain binding
-The public v1 release findings document describes an earlier account-binding concern. The pinned source's `validateExecutionPlan()` validates every step, rejects mixed-account plans, and rejects mixed-chain plans unless explicit chain transitions are required. `validateExecutorBinding()` checks the executor against the first step, which is sufficient for the common account because the plan validator already enforces one account across all steps.
+### Lead C — quote minimum-output/slippage binding (duplicate confirmed)
+The pinned `assertSwapQuoteInvariants()` checks that minimumOutput is no greater than expectedOutput and checks the requested slippage value, but the inspected block does not derive and compare the minimumOutput floor to the requested slippage tolerance.
+GitHub issue search found:
+- https://github.com/osero-io/kit/issues/127 — opened 6 Dec 2026; specifically reports minimumOutput not being validated against requested slippage, including a claimed 1-wei floor at 5 bps.
+Decision: reject as known/duplicate. The public issue predates this run; no reproduction performed.
+
+### Lead D — cross-chain recovery transaction binding (duplicate confirmed)
+GitHub issue search found:
+- https://github.com/osero-io/kit/issues/122 — opened 30 Nov 2026; reports recovery transaction not bound to the transfer being recovered.
+- https://github.com/osero-io/kit/issues/125 — opened 2 Dec 2026; separately reports recovery transaction content not validated against recovery context.
+Decision: reject both as already publicly disclosed leads; no reproduction performed.
+
+### Lead E — aggregate approval exposure (duplicate confirmed)
+GitHub issue search found:
+- https://github.com/osero-io/kit/issues/135 — opened 15 Dec 2026; reports aggregate approval exposure in the SDK swap flow.
+Decision: reject as duplicate/known; no reproduction performed.
+
+### Lead F — execution plan account/chain binding
+The public v1 release findings document describes an earlier account-binding concern. The pinned source's `validateExecutionPlan()` validates every step, rejects mixed-account plans, and rejects mixed-chain plans unless explicit chain transitions are required. `validateExecutorBinding()` checks the executor against the first step; plan validation already enforces one account across all steps.
 Decision: no bypass demonstrated; historical concern is addressed by plan-wide validation.
 
 ## Tests / reproduction
-- Exact source files retrieved via connected GitHub; no repository clone or package install.
-- No unit tests, build, fork, API requests or testnet transactions were executed.
+- Exact source files and pinned Git tree retrieved via connected GitHub.
+- GitHub issue search performed against `osero-io/kit`; five public security issue leads were compared and rejected as prior disclosures.
+- No repository clone, package install, unit tests, build, fork, API requests or testnet transactions were executed.
 - No command/output exists for an exploit reproduction; do not claim otherwise.
 
 ## Other platform checks
@@ -55,22 +74,23 @@ Decision: no bypass demonstrated; historical concern is addressed by plan-wide v
   - Ticko Testnet Web selected for possible authorized testnet work.
   - Corda remains source-access gated and was not pursued this run.
 - Intigriti: Hostinger Sprint listed 16 Dec with seven web assets, $100–$25,000; only tracker details were available in this pass, so no testing.
-- Cantina: current public listings checked; no new target selected.
+- Cantina: Plasma One is listed with a $25,000 ceiling and a 30 USDC report deposit. Current listing indicates a smart-contract asset was added, but its contract repository/addresses and complete local test material were not verified. Its policy prohibits mainnet/public-testnet testing without prior authorization; no test performed.
 - Bugcrowd: Capable for Confluence newly listed; full programme rules not validated this run.
-- YesWeHack, Sherlock, Code4rena, Hats Finance and BNB Chain listings/policy checked. No new code target with a fully established source + policy + test route was selected beyond Osero.
-- BNB official scope/policy: https://bugbounty.bnbchain.org/scope-policy. AI-generated/automated reports are prohibited; known issues, prior audit findings, DoS and no-impact issues excluded. Prior BNB hypotheses not repeated without new evidence.
+- YesWeHack: BoursoBank active; six scoped assets and strict PII/data-handling restrictions. No authenticated testing performed.
+- Sherlock, Code4rena, Hats Finance and BNB Chain listings/policy checked. BNB official policy: https://bugbounty.bnbchain.org/scope-policy. AI-generated/automated reports are prohibited; known issues, prior audit findings, DoS and no-impact issues excluded. Prior BNB hypotheses not repeated without new evidence.
+- Platform change feed: https://bugbountytips.org/changes. HackerOne holiday freeze details: https://docs.hackerone.com/en/articles/18777795-december-2026-changelog
 
 ## Final status
 - Confirmed new vulnerabilities: 0
 - Osero source files inspected: 6
+- Public duplicate security leads identified: 5
 - Reproduced exploit tests: 0
 - Mainnet-fork tests: 0
 - Production interactions: 0
 - Reports submitted: 0
 
 ## Next validation priorities
-1. Read the complete official Sherlock Osero policy before any active API test. If testing hosted API, stay strictly within the five named endpoints and request an API key only through the policy's designated channel; do not make unsolicited contact.
-2. Continue white-box analysis of the pinned SDK's quote refresh, status recovery and execution-plan recovery logic. Treat any concern already documented in `docs/osero-sdk/v1-release-findings.md` as known unless materially new evidence establishes a distinct flaw.
-3. Ticko remains an option only after obtaining the published access code through its stated authorized process; test with two researcher-controlled wallets only.
+1. Ticko is the strongest available controlled web testnet target, but requires the programme's access code; use two researcher-controlled wallets only, and stay on `testnet.ticko.xyz`.
+2. Plasma One is a fresh smart-contract opportunity only after obtaining the exact scoped contract sources/addresses and checking the complete official Cantina bounty outline. Use local/private tests; no mainnet/public-testnet interaction without prior authorization.
+3. Continue white-box review of Osero only for a genuinely distinct issue not covered by public issues #120, #122, #125, #127, or #135. Treat the public reports as known/duplicate leads.
 4. Keep Hostinger and Capable on hold until full official rules, allowed methods and exclusions are verified.
-
