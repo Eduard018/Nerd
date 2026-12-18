@@ -46,3 +46,17 @@ No submission-ready vulnerability found. No PoC/build/test was run. This ledger 
 1. Find a fresh Aptos mainnet-branch change that touches consensus safety but is not in excluded DAG code; compare exact commits and audit/issue history before forming another hypothesis.
 2. Verify source-to-deployment mapping for Current Finance Sui packages before investigating its Move implementation; respect platform-only disclosure.
 3. For web targets, choose only exact in-scope assets after opening primary programme rules and checking account/testing constraints.
+
+
+## Additional fresh target review — Current Finance Smart Contracts
+- Official programme: https://hackenproof.com/programs/current-smart-contracts
+- Confirmed active; last updated 16 Dec 2026; $100-$15,000; PoC required; $5 submission fee; 24-hour reporting requirement; platform-only/private disclosure.
+- Four exact in-scope Sui mainnet objects:
+  - governance: 0x7e75229b461c3179e1841deedf313338d9b0380ae7b6725cd7e0823eddb0b41c
+  - protocolPackageId: 0x45bae0425e9098ce5cba3d3fa2836220ad24c9f88aa0dffffb5a52b49319fc70
+  - leveragePackageId: 0xaab00c7753c4843716981350f869af1d0e57de360d3f5f5a3da5a52cd2aade47
+  - xOraclePackageId: 0xec244262968307f6b502f28bbf03aed94140e7467d1638b01a29ec5cc43fd769
+- Rules prohibit web scanners, access/modification of other users' data, DoS and social engineering; disclosure must remain private and all communication through HackenProof.
+- GitHub organization checked through connected GitHub: https://github.com/current-finance. Public repos include current-sdk (TypeScript, last pushed 2026-09-02) and contract-interface (Move, last pushed 2026-06-10). The Move repository is an interface-only repository, not the full lending implementation. The SDK does not establish deployed implementation source.
+- A new object was added to the programme scope on 16 Dec according to the public change summary, but no source-to-deployed-bytecode/package mapping was established in this run.
+- Decision: no exploit hypothesis or test. Do not infer implementation behavior from SDK/interface code. Next step is a legitimate mapping of each listed package ID to verified Move source, then local-only reproduction if programme rules and available tooling support it.
