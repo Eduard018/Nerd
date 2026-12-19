@@ -22,15 +22,22 @@ Discovery queue only. Re-open each official programme page before testing; confi
 | Priority | Programme | Platform | Advertised ceiling | Why inspect | Status |
 |---:|---|---|---:|---|---|
 | 1 | Layer3 Smart Contracts | HackenProof | $500,000 | Active listing; staking proxy and Factory scope. Publicly disclosed ERC-1155 parameter-swap issue and prior CUBE/escrow audits require duplicate review. | ACTIVE REVIEW |
-| 2 | Aurora Smart Contract | HackenProof | $300,000 | Bridge / L1-L2, Solidity + Rust; page marks programme private and restricts testing to private testnets. | DISCOVERY |
-| 3 | NEAR Intents Smart Contracts | HackenProof | $300,000 | Settlement, cross-chain execution and authorization; distinct from SDK programme reviewed. | DISCOVERY |
-| 4 | Snowbridge On-Chain Code | HackenProof | $75,000 | Cross-chain bridge; verify active scope and repo. | DISCOVERY |
-| 5 | Treehouse Smart Contracts | HackenProof | $50,000 | Solidity protocol; obtain known-issue and audit context. | DISCOVERY |
-| 6 | Current Smart Contracts | HackenProof | $15,000 | Sui/Move; programme excludes theoretical issues and imported dependencies. | DISCOVERY |
-| 7 | Corda Smart Contracts | HackenProof | $20,000 | Solana/Rust; code access requires programme-approved access. | BLOCKED: ACCESS |
-| 8 | Hinkal Bug Bounty | HackenProof | $10,000 | ZK/privacy and shielded-balance paths; verify code availability and PoC rules. | DISCOVERY |
-| 9 | RedStone Settle | HackenProof | $50,000 | Previously reviewed; revisit only with fork evidence or changed code. | HOLD: NEED FORK |
-| 10 | NEAR Intents SDK | HackenProof | $20,000 | Previously reviewed; no reportable issue found. | HOLD: NO LEAD |
+| 2 | Nado Smart Contracts | HackenProof | $500,000 | Public Solidity repo; latest commit 18 Dec 2026; orderbook/perp/spot/withdrawal accounting. Public issue disclosures include a liquidation-DoS allegation, which must not be duplicated and may be excluded. | DISCOVERY |
+| 3 | Current Smart Contracts | HackenProof | $15,000 | Four Sui Move package IDs; programme last updated 16 Dec 2026; fresh scope, but $5 submission fee and 100 reputation points. | DISCOVERY |
+| 4 | Hinkal Bug Bounty | HackenProof | VERIFY | Public contracts + Circom ZK circuits; proof verification, nullifiers, commitments and shielded withdrawals. KYC, PoC and $5 submission fee. | DISCOVERY |
+| 5 | Aurora Smart Contract | HackenProof | $300,000 | Bridge / L1-L2, Solidity + Rust; page marks programme private and restricts testing to private testnets. | ACCESS CHECK |
+| 6 | Snowbridge On-Chain Code | HackenProof | $75,000 | Cross-chain bridge; verify active scope and repo. | DISCOVERY |
+| 7 | Layer3? | — | — | Do not duplicate; row 1 is the only Layer3 entry. | — |
+| 8 | Ample Smart Contracts | HackenProof | $20,000 | Multi-chain Monad/Base; two Pashov audits and third-party known issues must be reviewed first. | DISCOVERY |
+| 9 | RedStone Smart Contracts | HackenProof | $250,000 | Rust oracle infrastructure; distinct from RedStone Settle programme already reviewed. | DISCOVERY |
+| 10 | Corda Smart Contracts | HackenProof | $20,000 | Solana/Rust repo is access-controlled; 150 reputation, KYC and $5 fee. | BLOCKED: ACCESS |
+| 11 | Electroneum Smart Chain | Bugcrowd | $12,000 P1 | Public EVM L1 repo; scope includes core chain, RPC, validator and governance surfaces. Repo is large, so use selective shallow checkout. | DISCOVERY |
+| 12 | OpenSea Managed Bug Bounty | Bugcrowd | $50,000 P1 | In-scope Fee Collector and Seadrop contracts plus Solana marketplace program; verify current rules and known issues. | DISCOVERY |
+| 13 | Stellar | HackerOne | VERIFY | Public consolidated programme includes Stellar protocol/core and Soroban; inspect current asset/reward matrix. | DISCOVERY |
+| 14 | NEAR Intents Smart Contracts | HackenProof | $300,000 | Settlement, cross-chain execution and authorization; distinct from SDK programme reviewed. | DISCOVERY |
+| 15 | Treehouse Smart Contracts | HackenProof | $50,000 | Solidity protocol; obtain known-issue and audit context. | DISCOVERY |
+| 16 | RedStone Settle | HackenProof | $50,000 | Previously reviewed; revisit only with fork evidence or changed code. | HOLD: NEED FORK |
+| 17 | NEAR Intents SDK | HackenProof | $20,000 | Previously reviewed; no reportable issue found. | HOLD: NO LEAD |
 
 ## Mandatory per-program record
 
