@@ -27,7 +27,6 @@ Discovery queue only. Re-open each official programme page before testing; confi
 | 4 | Hinkal Bug Bounty | HackenProof | VERIFY | Public contracts + Circom ZK circuits; proof verification, nullifiers, commitments and shielded withdrawals. KYC, PoC and $5 submission fee. | DISCOVERY |
 | 5 | Aurora Smart Contract | HackenProof | $300,000 | Bridge / L1-L2, Solidity + Rust; page marks programme private and restricts testing to private testnets. | ACCESS CHECK |
 | 6 | Snowbridge On-Chain Code | HackenProof | $75,000 | Cross-chain bridge; verify active scope and repo. | DISCOVERY |
-| 7 | Layer3? | — | — | Do not duplicate; row 1 is the only Layer3 entry. | — |
 | 8 | Ample Smart Contracts | HackenProof | $20,000 | Multi-chain Monad/Base; two Pashov audits and third-party known issues must be reviewed first. | DISCOVERY |
 | 9 | RedStone Smart Contracts | HackenProof | $250,000 | Rust oracle infrastructure; distinct from RedStone Settle programme already reviewed. | DISCOVERY |
 | 10 | Corda Smart Contracts | HackenProof | $20,000 | Solana/Rust repo is access-controlled; 150 reputation, KYC and $5 fee. | BLOCKED: ACCESS |
