@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 
 UA = "BountyResearchCatalog/1.0 (public-directory-indexer)"
-PATH_HINT = re.compile(r"(program|bounty|competition|opportunit|research|hats|audit)", re.I)
+PATH_HINT = re.compile(r"(program|bounty|competition|contest|opportunit|research|engagement|hats|audit)", re.I)
 SKIP_EXT = re.compile(r"\.(?:png|jpe?g|gif|svg|pdf|zip|woff2?|css|js)(?:$|\?)", re.I)
 MAX_BYTES = 2_000_000
 
@@ -99,9 +99,15 @@ def main():
     if a.self_test: return self_test()
     if not a.seed: ap.error("provide at least one --seed official directory URL")
     queue, seen, rows = deque(), set(), []
+    allowed_domains = set()
     for seed in a.seed:
         u = clean_url(seed)
-        if u: queue.append(u)
+        if u:
+            queue.append(u)
+            host = (urlparse(u).hostname or "").lower()
+            parts = host.split(".")
+            if len(parts) >= 2:
+                allowed_domains.add(".".join(parts[-2:]))
     robots, host_count, last_request = {}, {}, {}
     blocked_hosts = set()
     while queue and len(rows) < max(1, a.max_pages):
@@ -141,7 +147,9 @@ def main():
             target = clean_url(urljoin(url, href))
             if not target: continue
             tp = urlparse(target)
-            if tp.netloc.lower() != host or SKIP_EXT.search(tp.path): continue
+            target_host = (tp.hostname or "").lower()
+            same_platform = any(target_host == d or target_host.endswith("." + d) for d in allowed_domains)
+            if not same_platform or SKIP_EXT.search(tp.path): continue
             links.append({"url":target,"label":label})
             if PATH_HINT.search(tp.path) and target not in seen and len(seen)+len(queue) < a.max_pages*3:
                 queue.append(target)
