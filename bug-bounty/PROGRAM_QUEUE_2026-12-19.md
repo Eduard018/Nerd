@@ -21,10 +21,10 @@ Discovery queue only. Re-open each official programme page before testing; confi
 
 | Priority | Programme | Platform | Advertised ceiling | Why inspect | Status |
 |---:|---|---|---:|---|---|
-| 1 | Aurora Smart Contract | HackenProof | $300,000 | Bridge / L1-L2, Solidity + Rust. | DISCOVERY |
-| 2 | NEAR Intents Smart Contracts | HackenProof | $300,000 | Settlement, cross-chain execution and authorization; distinct from SDK programme reviewed. | DISCOVERY |
-| 3 | Snowbridge On-Chain Code | HackenProof | $75,000 | Cross-chain bridge; verify active scope and repo. | DISCOVERY |
-| 4 | Layer3 Smart Contracts | HackenProof | $500,000 | Large advertised ceiling; verify funded pool, active status and exact scope. | DISCOVERY |
+| 1 | Layer3 Smart Contracts | HackenProof | $500,000 | Active listing; staking proxy and Factory scope. Publicly disclosed ERC-1155 parameter-swap issue and prior CUBE/escrow audits require duplicate review. | ACTIVE REVIEW |
+| 2 | Aurora Smart Contract | HackenProof | $300,000 | Bridge / L1-L2, Solidity + Rust; page marks programme private and restricts testing to private testnets. | DISCOVERY |
+| 3 | NEAR Intents Smart Contracts | HackenProof | $300,000 | Settlement, cross-chain execution and authorization; distinct from SDK programme reviewed. | DISCOVERY |
+| 4 | Snowbridge On-Chain Code | HackenProof | $75,000 | Cross-chain bridge; verify active scope and repo. | DISCOVERY |
 | 5 | Treehouse Smart Contracts | HackenProof | $50,000 | Solidity protocol; obtain known-issue and audit context. | DISCOVERY |
 | 6 | Current Smart Contracts | HackenProof | $15,000 | Sui/Move; programme excludes theoretical issues and imported dependencies. | DISCOVERY |
 | 7 | Corda Smart Contracts | HackenProof | $20,000 | Solana/Rust; code access requires programme-approved access. | BLOCKED: ACCESS |
