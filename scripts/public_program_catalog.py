@@ -103,13 +103,14 @@ def main():
         u = clean_url(seed)
         if u: queue.append(u)
     robots, host_count, last_request = {}, {}, {}
+    blocked_hosts = set()
     while queue and len(rows) < max(1, a.max_pages):
         url = queue.popleft()
         if url in seen: continue
         seen.add(url)
         parsed = urlparse(url); origin = f"{parsed.scheme}://{parsed.netloc}"
         host = parsed.netloc.lower()
-        if host_count.get(host, 0) >= a.max_per_host: continue
+        if host in blocked_hosts or host_count.get(host, 0) >= a.max_per_host: continue
         rp = get_robots(origin, robots)
         if rp is None or not rp.can_fetch(UA, url):
             rows.append({"url":url,"status":"SKIPPED_ROBOTS_OR_UNAVAILABLE","title":"","links":[]})
@@ -122,7 +123,12 @@ def main():
         except PermissionError as e:
             rows.append({"url":url,"status":str(e),"title":"","links":[]})
             continue
-        except (HTTPError, URLError, TimeoutError, ValueError) as e:
+        except HTTPError as e:
+            status = f"HTTP {e.code}"
+            rows.append({"url":url,"status":status,"title":"","links":[]})
+            if e.code in (401, 403, 429): blocked_hosts.add(host)
+            continue
+        except (URLError, TimeoutError, ValueError) as e:
             rows.append({"url":url,"status":f"ERROR: {e}","title":"","links":[]})
             continue
         host_count[host] = host_count.get(host, 0) + 1
